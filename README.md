@@ -28,8 +28,9 @@ This is a **HACCP-inspired supply-risk screening prototype**, not a certified fo
 
 As a member of Team Triple C, I contributed to the development of HabitatGuard across hardware integration, backend development, frontend development, testing, and project presentation.
 
-- **Hardware Development:** Worked on ESP32 and Arduino integration for the environmental monitoring system, contributing to the hardware setup and sensor-based data collection.
-- **Backend Development:** Contributed to the Python and FastAPI backend, supporting communication between the hardware components and the web application.
+- **Arduino & Hardware Development:** Developed Arduino code for the ultrasonic sensors used in HabitatGuard's package detection system.
+- **ESP32 Communication:** Helped develop the code that connected the ESP32 to the computer, allowing sensor data to be transmitted to the software system.
+- **Backend Development:** Assisted in the Python and FastAPI backend, supporting communication between the hardware components and the web application.
 - **Frontend Development:** Contributed to the JavaScript frontend, helping develop the dashboard used to display environmental monitoring data and system information.
 - **Testing & Debugging:** Participated in testing and troubleshooting hardware and software components to identify issues and improve system functionality.
 - **Project Design & Presentation:** Collaborated with team members on overall project design and presented HabitatGuard's functionality and engineering solution to a panel of hackathon judges.
