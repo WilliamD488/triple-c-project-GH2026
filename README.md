@@ -28,23 +28,27 @@ This is a **HACCP-inspired supply-risk screening prototype**, not a certified fo
 
 HabitatGuard integrates embedded hardware with a web-based monitoring dashboard to evaluate incoming supplies and monitor habitat resources.
 
-<p>
-    <img width="507" height="383" alt="image" src="https://github.com/user-attachments/assets/15dbc976-67eb-4055-a36e-60414982f895" />
-    
-    Screenshot 1: ESP32 and ultrasonic sensor hardware used for package detection.
-</p>
+### Hardware Setup
 
-<p>
-    <img width="868" height="416" alt="image" src="https://github.com/user-attachments/assets/f9957c08-6711-4c91-8988-7c9c98e3b75a" />
+![ESP32 and Ultrasonic Sensor Hardware](https://github.com/user-attachments/assets/15dbc976-67eb-4055-a36e-60414982f895)
 
-    Screenshot 2: Functional demonstration of the demo web application.
-</p>
+*ESP32 and ultrasonic sensor hardware used for package detection.*
 
-<p>
-    <img width="833" height="382" alt="image" src="https://github.com/user-attachments/assets/3a1895c3-e7d3-4506-b268-f9c0fd948717" />
+### Web Application Demo
 
-    Screenshot 3: Polished dashboard interface for displaying system information and monitoring data.
-</p>
+![HabitatGuard Demo Website](https://github.com/user-attachments/assets/f9957c08-6711-4c91-8988-7c9c98e3b75a)
+
+*Functional demonstration of the HabitatGuard web application.*
+
+### Final Dashboard Interface
+
+![HabitatGuard Final Website](https://github.com/user-attachments/assets/3a1895c3-e7d3-4506-b268-f9c0fd948717)
+
+*Final dashboard interface displaying HabitatGuard system information.*
+
+### Video Hardware Demonstration
+
+https://github.com/user-attachments/assets/bce42413-b8a3-4145-9e4e-7c839742a059
 
 ## My Contributions
 
