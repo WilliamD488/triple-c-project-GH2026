@@ -61,6 +61,13 @@ As a member of Team Triple C, I contributed to the development of HabitatGuard a
 - **Testing & Debugging:** Participated in testing and troubleshooting hardware and software components to identify issues and improve system functionality.
 - **Project Design & Presentation:** Collaborated with team members on overall project design and presented HabitatGuard's functionality and engineering solution to a panel of hackathon judges.
 
+## System Architecture
+
+The following diagram illustrates how HabitatGuard's hardware components
+communicate with the backend and frontend to display monitoring information.
+
+<img width="1478" height="1578" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/60c59dcf-8560-4359-9009-21b8f6b0c944" />
+
 ## Running it
 
 The dashboard is already built (`frontend/dist`), so running the demo only needs **Python 3.10+**. No Node.js needed.
@@ -68,8 +75,8 @@ The dashboard is already built (`frontend/dist`), so running the demo only needs
 ### 1. Get the code
 
 ```bash
-git clone https://github.com/maiviettantran/habitatguard.git
-cd habitatguard
+git clone https://github.com/WilliamD488/triple-c-project-GH2026.git
+cd triple-c-project-GH2026
 ```
 No git? On the GitHub page click **Code → Download ZIP**, then unzip it.
 
