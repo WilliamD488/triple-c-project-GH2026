@@ -24,6 +24,28 @@ Every incoming shipment goes through a small **intake station** (ESP32 + sensors
 
 This is a **HACCP-inspired supply-risk screening prototype**, not a certified food-safety system.
 
+## Project Demo
+
+HabitatGuard integrates embedded hardware with a web-based monitoring dashboard to evaluate incoming supplies and monitor habitat resources.
+
+<p>
+    <img width="507" height="383" alt="image" src="https://github.com/user-attachments/assets/15dbc976-67eb-4055-a36e-60414982f895" />
+    
+    Screenshot 1: ESP32 and ultrasonic sensor hardware used for package detection.
+</p>
+
+<p>
+    <img width="868" height="416" alt="image" src="https://github.com/user-attachments/assets/f9957c08-6711-4c91-8988-7c9c98e3b75a" />
+
+    Screenshot 2: Functional demonstration of the demo web application.
+</p>
+
+<p>
+    <img width="833" height="382" alt="image" src="https://github.com/user-attachments/assets/3a1895c3-e7d3-4506-b268-f9c0fd948717" />
+
+    Screenshot 3: Polished dashboard interface for displaying system information and monitoring data.
+</p>
+
 ## My Contributions
 
 As a member of Team Triple C, I contributed to the development of HabitatGuard across hardware integration, backend development, frontend development, testing, and project presentation.
