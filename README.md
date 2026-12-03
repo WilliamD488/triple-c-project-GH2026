@@ -66,7 +66,7 @@ As a member of Team Triple C, I contributed to the development of HabitatGuard a
 The following diagram illustrates how HabitatGuard's hardware components
 communicate with the backend and frontend to display monitoring information.
 
-<img width="1478" height="1578" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/60c59dcf-8560-4359-9009-21b8f6b0c944" />
+![Mermaid Diagram](media/mermaid_diagram.png)
 
 ## Running it
 
@@ -153,9 +153,9 @@ Example telemetry:
 
 The **worst** single check decides the shipment. Ranges per shipment type are in `data/shipment_types.json`.
 
-## Survival model
+## Survival Model
 
-```
+```text
 daily_usage    = usage_per_crew_per_day × crew_size × usage_multiplier + usage_offset
 days_remaining = current_amount / daily_usage
 bottleneck     = resource with the fewest days
@@ -208,19 +208,22 @@ habitatguard/
 
 Per the hackathon AI policy: parts of this codebase were **generated with AI assistance (Claude, by Anthropic)** during the hackathon, including the initial version of the backend engine, FastAPI routes, React components, ESP32 sketch and this README. The team reviewed, tested and edited all code and can explain every file. No AI-generated images or video were used; the logo is a hand-written SVG and the starfield is pure CSS.
 
-## Image credits
+## Image Credits
 
-- `frontend/public/earthrise.jpg`: "Earthrise" (Apollo 8, AS08-14-2383), Image Credit: NASA/William Anders. A real photograph from NASA, not AI-generated. Source: https://www.nasa.gov/?p=582699
-- The logo, icons (Lucide) and the space background are drawn in code.
-- `https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3dsZDg1ZjJ3a3R0ZGo3aHZhcTg3N2RlazRzYzlpMW11NDA1bDlsbCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/dy54LwFL5yNInwMSye/giphy.gif`
-- `https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExdDdsYWhtamtyZTB5MzdicGx2cGx4Y29pcW41NTltdmM5bTNiZzV4ZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/W0DdAs9ruu70E9Yqt2/giphy.gif`
+- `frontend/public/earthrise.jpg`: "Earthrise" (Apollo 8, AS08-14-2383). Image credit: NASA/William Anders. Original photograph, not AI-generated. [NASA source](https://www.nasa.gov/?p=582699).
+- **Logo, icons, and space background:** The logo and space background were created in code. Icons are from [Lucide](https://lucide.dev/).
+- **Animated visual assets:** Additional GIF assets are sourced from [Giphy](https://giphy.com/). See the original assets:
+  - [Giphy asset 1](https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3dsZDg1ZjJ3a3R0ZGo3aHZhcTg3N2RlazRzYzlpMW11NDA1bDlsbCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/dy54LwFL5yNInwMSye/giphy.gif)
+  - [Giphy asset 2](https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExdDdsYWhtamtyZTB5MzdicGx2cGx4Y29pcW41NTltdmM5bTNiZzV4ZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/W0DdAs9ruu70E9Yqt2/giphy.gif)
 
-## Boilerplate sources
+## Boilerplate Sources
 
-- Project structure follows the default Vite + React setup (https://vite.dev).
-- Tailwind CSS v4 Vite plugin setup from the Tailwind docs (https://tailwindcss.com/docs/installation/using-vite).
-- `https://lastminuteengineers.com/esp32-pinout-reference/`
-- `https://www.youtube.com/watch?v=KGwtit2bFyo`
-- `https://docs.sunfounder.com/projects/umsk/en/latest/03_esp32/esp32_lesson11_photoresistor.html`
-- `https://www.youtube.com/watch?v=IPrEjQn_cTM`
-- `https://lastminuteengineers.com/esp32-servo-motor-tutorial/`
+The project uses the following documentation and tutorials as development references:
+
+- [Vite Documentation](https://vite.dev/) — React project setup and build tooling.
+- [Tailwind CSS Documentation](https://tailwindcss.com/docs/installation/using-vite) — Tailwind CSS v4 integration with Vite.
+- [Last Minute Engineers: ESP32 Pinout Reference](https://lastminuteengineers.com/esp32-pinout-reference/) — ESP32 pin configuration.
+- [YouTube ESP32 Tutorial](https://www.youtube.com/watch?v=KGwtit2bFyo).
+- [SunFounder ESP32 Photoresistor Tutorial](https://docs.sunfounder.com/projects/umsk/en/latest/03_esp32/esp32_lesson11_photoresistor.html).
+- [YouTube Hardware Tutorial](https://www.youtube.com/watch?v=IPrEjQn_cTM).
+- [Last Minute Engineers: ESP32 Servo Motor Tutorial](https://lastminuteengineers.com/esp32-servo-motor-tutorial/).
