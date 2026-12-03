@@ -107,7 +107,7 @@ npm run dev        # live-reload at http://localhost:5173
 npm run build      # when done: updates frontend/dist, commit it
 ```
 
-**4. Hardware (optional)**
+### 4. Hardware (optional)
 - Install the three Arduino libraries listed at the top of the `.ino` file.
 - Set Wi-Fi name, password and `SERVER_URL` (the laptop's IP on the same network, port 8000).
 - Keep the station empty at power-on (the scale tares itself).
