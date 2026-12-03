@@ -184,14 +184,41 @@ Example telemetry:
 5. Apply a recommendation (e.g. *Prioritize greenhouse*) and watch food go up while energy goes down.
 6. Place a real package on the ESP32 station → the decision appears on the dashboard and the station LED lights green / yellow / red.
 
-## Decision rules
+## Decision Rules
 
-| Check | Accept | Inspect | Quarantine |
-|---|---|---|---|
-| Temperature / humidity | inside the normal range | outside normal, inside tolerance | outside tolerance |
-| Weight (vs. expected) | 90–110% | 75–90% or >110% | <75% |
-| Required sensor | has data | — | **missing data** |
-| Presence (optional) | package ≤15 cm | — | no package |
+HabitatGuard evaluates each shipment using its shipment-specific sensor thresholds. The most severe individual check determines the final decision.
+
+- **Accept:** All applicable checks pass. The shipment is immediately added to inventory.
+- **Inspect:** One or more checks fall outside normal limits but remain within the inspection tolerance. The shipment is held for crew approval.
+- **Quarantine:** A check falls outside its safe tolerance, or a required sensor reading is missing. The shipment is not added to inventory.
+
+### Weight Verification
+
+Weight is compared against the expected physical demo-prop weight:
+
+- **90%–110%:** Accept
+- **75%–less than 90%:** Inspect
+- **Less than 75%:** Quarantine
+- **Greater than 110%:** Inspect
+
+### Sensor Verification
+
+Temperature and humidity limits vary by shipment type:
+
+| Shipment | Temperature Accept | Temperature Inspect | Humidity Accept | Humidity Inspect |
+|---|---|---|---|---|
+| Food | 2–25°C | -5–35°C | 0–60% | 0–75% |
+| Water | 4–30°C | 1–40°C | Not checked | Not checked |
+| Air Filter | 5–30°C | 0–40°C | 0–50% | 0–65% |
+| Battery | 10–30°C | 0–40°C | 0–60% | 0–80% |
+
+- Values inside the normal range are accepted.
+- Values outside the normal range but inside the inspection range require inspection.
+- Values outside the inspection range are quarantined.
+- Missing required temperature, humidity, or weight readings result in quarantine.
+- The ultrasonic presence check is optional. If a reading is provided, a package must be within 15 cm of the station; otherwise, the scan is quarantined.
+
+Sensor checks marked `null` in the shipment configuration are skipped.
 
 The **worst** single check decides the shipment. Ranges per shipment type are in `habitatguard-main/data/shipment_types.json`.
 
