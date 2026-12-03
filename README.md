@@ -3,7 +3,7 @@
 **Smart space-habitat supply-intake and survival decision system**
 
 > Team: **Triple C** · LSU Hackathon 2026 · [William Dang](https://github.com/WilliamD488), [Phuong Tran](https://github.com/phuonqi), [Cohen Cunningham](https://github.com/bluefancystar), [Mai Tran](https://github.com/maiviettantran), [Muntrail Jones](https://github.com/MJon322)
-> 
+>
 > *"Create a system that helps humans sustain life in extreme off-Earth environments."*
 
 ## The problem
@@ -63,14 +63,13 @@ As a member of Team Triple C, I contributed to the development of HabitatGuard a
 
 ## System Architecture
 
-The following diagram illustrates how HabitatGuard's hardware components
-communicate with the backend and frontend to display monitoring information.
+The following diagram illustrates how HabitatGuard's hardware components communicate with the backend and frontend to display monitoring information.
 
 ![Mermaid Diagram](media/mermaid_diagram.png)
 
-## Running it
+## Running It
 
-The dashboard is already built (`frontend/dist`), so running the demo only needs **Python 3.10+**. No Node.js needed.
+The dashboard is already built (`habitatguard-main/frontend/dist`), so running the demo only needs **Python 3.10+**. No Node.js needed.
 
 ### 1. Get the code
 
@@ -78,41 +77,77 @@ The dashboard is already built (`frontend/dist`), so running the demo only needs
 git clone https://github.com/WilliamD488/triple-c-project-GH2026.git
 cd triple-c-project-GH2026
 ```
-No git? On the GitHub page click **Code → Download ZIP**, then unzip it.
+
+No Git? On the GitHub page click **Code → Download ZIP**, then unzip it.
 
 ### 2. Start it
 
-**Windows:** double-click `RUN_HABITATGUARD.bat`. It installs the Python packages, starts the server and opens the dashboard. Close the "HabitatGuard server" window to stop it.
+**Windows:**
+
+Open the `habitatguard-main` folder and double-click `RUN_HABITATGUARD.bat`. It installs the Python packages, starts the server and opens the dashboard. Close the "HabitatGuard server" window to stop it.
 
 **Mac / Linux:**
+
+From the repository root, run:
+
 ```bash
-cd backend
+cd habitatguard-main/backend
 python3 -m pip install -r requirements.txt
 python3 -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
+
 Then open **http://localhost:8000**.
 
 ### 3. Try the demo
 
-Click **Simulate scan** and run: *Overheated food* → *Normal food* → *Slightly warm food* (then **Approve**) → **Apply plan**. **Reset mission** in the sidebar starts over.
+Click **Simulate scan** and run: *Overheated food* → *Normal food* → *Slightly warm food* (then **Approve**) → **Apply plan**.
+
+**Reset mission** in the sidebar starts over.
 
 ### Editing the dashboard (developers, needs Node 18+)
 
+From the repository root, use two terminals.
+
+**Terminal 1 — Backend:**
+
 ```bash
-# terminal 1: backend as above
-# terminal 2:
-cd frontend
-npm install
-npm run dev        # live-reload at http://localhost:5173
-npm run build      # when done: updates frontend/dist, commit it
+cd habitatguard-main/backend
+python3 -m pip install -r requirements.txt
+python3 -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
+**Terminal 2 — Frontend:**
+
+```bash
+cd habitatguard-main/frontend
+npm install
+npm run dev
+```
+
+Open the development dashboard at **http://localhost:5173**.
+
+When finished making changes, build the frontend:
+
+```bash
+npm run build
+```
+
+This updates `frontend/dist`. Commit the updated build files if you want the built dashboard to reflect your changes.
+
 ### 4. Hardware (optional)
-- Install the three Arduino libraries listed at the top of the `.ino` file.
-- Set Wi-Fi name, password and `SERVER_URL` (the laptop's IP on the same network, port 8000).
+
+- The **main Arduino sketch to use** is `habitatguard-main/esp32/habitatguard_intake.ino`.
+- Open this sketch in the Arduino IDE and install the three Arduino libraries listed at the top of the `.ino` file.
+- Set the Wi-Fi name, password and `SERVER_URL` (the laptop's IP on the same network, port 8000).
 - Keep the station empty at power-on (the scale tares itself).
 - On the dashboard, choose what the station **expects next** (food, water, …), then place the package.
-- No hardware? `python esp32/fake_esp32.py --temp 41` sends the same JSON.
+- No hardware? From the repository root, run:
+
+```bash
+python habitatguard-main/esp32/fake_esp32.py --temp 41
+```
+
+The `triple_c_core_files/triple_c_GH2026_main_project.ino` file is also included in the repository as an additional Arduino sketch.
 
 ## API
 
@@ -129,8 +164,15 @@ npm run build      # when done: updates frontend/dist, commit it
 | POST | `/api/reset` | Restart the mission |
 
 Example telemetry:
+
 ```json
-{ "device_id": "esp32-intake-1", "temperature_c": 21.4, "humidity_pct": 44, "weight_g": 497, "distance_cm": 7 }
+{
+  "device_id": "esp32-intake-1",
+  "temperature_c": 21.4,
+  "humidity_pct": 44,
+  "weight_g": 497,
+  "distance_cm": 7
+}
 ```
 
 ## Demo flow (2 minutes)
@@ -147,11 +189,11 @@ Example telemetry:
 | Check | Accept | Inspect | Quarantine |
 |---|---|---|---|
 | Temperature / humidity | inside the normal range | outside normal, inside tolerance | outside tolerance |
-| Weight (vs. expected) | 90 – 110 % | 75 – 90 % or > 110 % | < 75 % |
+| Weight (vs. expected) | 90–110% | 75–90% or >110% | <75% |
 | Required sensor | has data | — | **missing data** |
-| Presence (optional) | package ≤ 15 cm | — | no package |
+| Presence (optional) | package ≤15 cm | — | no package |
 
-The **worst** single check decides the shipment. Ranges per shipment type are in `data/shipment_types.json`.
+The **worst** single check decides the shipment. Ranges per shipment type are in `habitatguard-main/data/shipment_types.json`.
 
 ## Survival Model
 
@@ -170,32 +212,74 @@ An accepted shipment adds `payload_amount × min(weight / expected_weight, 1)`. 
 |---|---|
 | Frontend | React 19 + Vite + Tailwind CSS 4, Recharts, Lucide icons |
 | Backend | Python, FastAPI (in-memory state) |
-| Data | Local JSON files in `data/` |
+| Data | Local JSON files in `habitatguard-main/data/` |
 | Hardware | ESP32, DHT22, HX711 load cell, HC-SR04 ultrasonic, 3 LEDs |
 
 **External APIs used: 0.** (Google Fonts is loaded only as a stylesheet for typography.)
 
-## Project structure
+## Project Structure
 
-```
-habitatguard/
-├── data/                 # all numbers live here - edit without touching code
-│   ├── habitat.json        # crew, starting supplies, daily usage, backups, assumptions
-│   ├── shipment_types.json # sensor thresholds + expected weight per shipment type
-│   ├── scenarios.json      # preset demo scans
-│   └── actions.json        # recovery actions and their effects
-├── backend/
-│   ├── engine.py           # decision engine, survival model, recommendations (no web code)
-│   ├── app.py              # FastAPI routes
-│   └── requirements.txt
-├── frontend/             # React dashboard
-│   └── src/
-│       ├── App.jsx           # layout + polling every 2 s
-│       ├── api.js            # all backend calls
-│       └── components/       # one file per panel
-└── esp32/
-    ├── habitatguard_intake/habitatguard_intake.ino  # station firmware
-    └── fake_esp32.py         # test the hardware path without hardware
+```text
+triple-c-project-GH2026/
+├── habitatguard-main/
+│   ├── backend/
+│   │   ├── app.py
+│   │   ├── engine.py
+│   │   └── requirements.txt
+│   ├── data/
+│   │   ├── actions.json
+│   │   ├── habitat.json
+│   │   ├── scenarios.json
+│   │   └── shipment_types.json
+│   ├── esp32/
+│   │   ├── fake_esp32.py
+│   │   └── habitatguard_intake.ino
+│   ├── frontend/
+│   │   ├── dist/
+│   │   │   ├── assets/
+│   │   │   │   ├── index-BXGfLobX.js
+│   │   │   │   └── index-xspm77nD.css
+│   │   │   ├── earthrise.jpg
+│   │   │   └── index.html
+│   │   ├── public/
+│   │   │   └── earthrise.jpg
+│   │   ├── src/
+│   │   │   ├── components/
+│   │   │   │   ├── ActivityFeed.jsx
+│   │   │   │   ├── PackageCard.jsx
+│   │   │   │   ├── ProjectionChart.jsx
+│   │   │   │   ├── RecoveryPlan.jsx
+│   │   │   │   ├── ScanMenu.jsx
+│   │   │   │   ├── Sidebar.jsx
+│   │   │   │   ├── SpaceBackground.jsx
+│   │   │   │   ├── SupplyCards.jsx
+│   │   │   │   ├── SurvivalBanner.jsx
+│   │   │   │   └── ui.jsx
+│   │   │   ├── App.jsx
+│   │   │   ├── api.js
+│   │   │   ├── index.css
+│   │   │   └── main.jsx
+│   │   ├── index.html
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   └── vite.config.js
+│   ├── RUN_HABITATGUARD.bat
+│   └── TEST_FAKE_ESP32.bat
+├── media/
+│   ├── arduino.png
+│   ├── demo_website.png
+│   ├── hardware_demo.mp4
+│   ├── mermaid_diagram.png
+│   └── polished_website.png
+├── triple_c_core_files/
+│   └── triple_c_GH2026_main_project.ino
+├── website/
+│   ├── combo.js
+│   ├── identification.html
+│   ├── styles.css
+│   └── test.html
+├── README.md
+└── vscode_core_ver.cpp
 ```
 
 ## Data & assumptions
@@ -210,7 +294,7 @@ Per the hackathon AI policy: parts of this codebase were **generated with AI ass
 
 ## Image Credits
 
-- `frontend/public/earthrise.jpg`: "Earthrise" (Apollo 8, AS08-14-2383). Image credit: NASA/William Anders. Original photograph, not AI-generated. [NASA source](https://www.nasa.gov/?p=582699).
+- `habitatguard-main/frontend/public/earthrise.jpg`: "Earthrise" (Apollo 8, AS08-14-2383). Image credit: NASA/William Anders. Original photograph, not AI-generated. [NASA source](https://www.nasa.gov/?p=582699).
 - **Logo, icons, and space background:** The logo and space background were created in code. Icons are from [Lucide](https://lucide.dev/).
 - **Animated visual assets:** Additional GIF assets are sourced from [Giphy](https://giphy.com/). See the original assets:
   - [Giphy asset 1](https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3dsZDg1ZjJ3a3R0ZGo3aHZhcTg3N2RlazRzYzlpMW11NDA1bDlsbCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/dy54LwFL5yNInwMSye/giphy.gif)
