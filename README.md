@@ -28,27 +28,27 @@ This is a **HACCP-inspired supply-risk screening prototype**, not a certified fo
 
 HabitatGuard integrates embedded hardware with a web-based monitoring dashboard to evaluate incoming supplies and monitor habitat resources.
 
-### Hardware Setup
+### Arduino Hardware
 
-![ESP32 and Ultrasonic Sensor Hardware](https://github.com/user-attachments/assets/15dbc976-67eb-4055-a36e-60414982f895)
+![Arduino Hardware](media/arduino.png)
 
-*ESP32 and ultrasonic sensor hardware used for package detection.*
+*Arduino and ESP32 hardware used for package detection and sensor integration.*
 
 ### Web Application Demo
 
-![HabitatGuard Demo Website](https://github.com/user-attachments/assets/f9957c08-6711-4c91-8988-7c9c98e3b75a)
+![HabitatGuard Demo Website](media/demo_website.png)
 
 *Functional demonstration of the HabitatGuard web application.*
 
 ### Final Dashboard Interface
 
-![HabitatGuard Final Website](https://github.com/user-attachments/assets/3a1895c3-e7d3-4506-b268-f9c0fd948717)
+![HabitatGuard Final Dashboard](media/polished_website.png)
 
 *Final dashboard interface displaying HabitatGuard system information.*
 
-### Video Hardware Demonstration
+### Hardware Demonstration Video
 
-https://github.com/user-attachments/assets/bce42413-b8a3-4145-9e4e-7c839742a059
+[Watch the HabitatGuard Hardware Demo](media/hardware_demo.mp4)
 
 ## My Contributions
 
@@ -107,7 +107,7 @@ npm run dev        # live-reload at http://localhost:5173
 npm run build      # when done: updates frontend/dist, commit it
 ```
 
-**3. Hardware (optional)**
+**4. Hardware (optional)**
 - Install the three Arduino libraries listed at the top of the `.ino` file.
 - Set Wi-Fi name, password and `SERVER_URL` (the laptop's IP on the same network, port 8000).
 - Keep the station empty at power-on (the scale tares itself).
