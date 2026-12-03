@@ -14,11 +14,11 @@ On a Moon or Mars base, every cargo delivery matters. A food crate that overheat
 
 Every incoming shipment goes through a small **intake station** (ESP32 + sensors) before the crew uses it. HabitatGuard:
 
-1. **Screens the shipment** — temperature, humidity, weight vs. manifest, package presence.
+1. **Screens the shipment** — temperature, humidity, weight vs. manifest, and package presence.
 2. **Decides** — ✅ **Accept** (added to inventory), 🟡 **Inspect** (held for the crew), 🔴 **Quarantine** (not added) — and explains why.
-3. **Shows the consequence** — recalculates days of food, water, oxygen and energy, and the crew's survival time.
+3. **Shows the consequence** — recalculates days of food, water, oxygen, and energy, and the crew's survival time.
 4. **Finds the bottleneck** — the resource that runs out first, compared with the next resupply date.
-5. **Recommends what to do** — ranked recovery actions (ration, greenhouse, repairs, backups) with their predicted effect in days, including side effects on other resources.
+5. **Recommends what to do** — ranked recovery actions with predicted effects in days, including side effects on other resources.
 
 > HabitatGuard doesn't only detect a bad supply. It shows how that supply decision affects crew survival time and recommends what to do next.
 
@@ -84,7 +84,7 @@ No Git? On the GitHub page click **Code → Download ZIP**, then unzip it.
 
 **Windows:**
 
-Open the `habitatguard-main` folder and double-click `RUN_HABITATGUARD.bat`. It installs the Python packages, starts the server and opens the dashboard. Close the "HabitatGuard server" window to stop it.
+Open the `habitatguard-main` folder and double-click `RUN_HABITATGUARD.bat`. It installs the Python packages, starts the server, and opens the dashboard. Close the "HabitatGuard server" window to stop it.
 
 **Mac / Linux:**
 
@@ -100,7 +100,9 @@ Then open **http://localhost:8000**.
 
 ### 3. Try the demo
 
-Click **Simulate scan** and run: *Overheated food* → *Normal food* → *Slightly warm food* (then **Approve**) → **Apply plan**.
+Click **Simulate scan** and run:
+
+*Overheated food* → *Normal food* → *Slightly warm food* (then **Approve**) → **Apply plan**.
 
 **Reset mission** in the sidebar starts over.
 
@@ -138,9 +140,9 @@ This updates `frontend/dist`. Commit the updated build files if you want the bui
 
 - The **main Arduino sketch to use** is `habitatguard-main/esp32/habitatguard_intake.ino`.
 - Open this sketch in the Arduino IDE and install the three Arduino libraries listed at the top of the `.ino` file.
-- Set the Wi-Fi name, password and `SERVER_URL` (the laptop's IP on the same network, port 8000).
+- Set the Wi-Fi name, password, and `SERVER_URL` (the laptop's IP on the same network, port 8000).
 - Keep the station empty at power-on (the scale tares itself).
-- On the dashboard, choose what the station **expects next** (food, water, …), then place the package.
+- On the dashboard, choose what the station **expects next** (food, water, etc.), then place the package.
 - No hardware? From the repository root, run:
 
 ```bash
@@ -151,19 +153,21 @@ The `triple_c_core_files/triple_c_GH2026_main_project.ino` file is also included
 
 ## API
 
+The FastAPI backend exposes the following endpoints:
+
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/state` | Full dashboard state |
-| POST | `/api/scenarios/{id}` | Run a preset scenario |
+| POST | `/api/scenarios/{scenario_id}` | Run a preset scenario |
 | POST | `/api/scan` | Manual scan `{shipment_type, readings}` |
-| POST | `/api/telemetry` | ESP32 reading → `{decision, led}` |
+| POST | `/api/telemetry` | ESP32 reading → `{decision, led, id}` |
 | POST | `/api/manifest` | Set what the station expects next |
-| POST | `/api/inspections/{id}` | `{approve: true/false}` |
-| POST | `/api/actions/{id}` | Apply a recovery action |
+| POST | `/api/inspections/{entry_id}` | Resolve an inspection with `{approve: true/false}` |
+| POST | `/api/actions/{action_id}` | Apply a recovery action |
 | POST | `/api/plan/apply` | Apply the whole recommended plan |
 | POST | `/api/reset` | Restart the mission |
 
-Example telemetry:
+Example telemetry request:
 
 ```json
 {
@@ -175,14 +179,34 @@ Example telemetry:
 }
 ```
 
-## Demo flow (2 minutes)
+The `shipment_type` field is optional for telemetry. If omitted, the backend uses the shipment type currently selected in the manifest.
 
-1. Start: food lasts **24 days**, resupply is in **28** → food is the CRITICAL bottleneck.
-2. *Overheated food shipment* → **Quarantined** (42 °C). Food stays at 24 days. The dashboard shows it would have been 30.
-3. *Normal food shipment* → **Accepted**. Food goes **24 → 30 days**; status moves to WATCH.
-4. *Slightly warm food shipment* → **Inspect**. Crew approves or rejects it from the dashboard.
-5. Apply a recommendation (e.g. *Prioritize greenhouse*) and watch food go up while energy goes down.
-6. Place a real package on the ESP32 station → the decision appears on the dashboard and the station LED lights green / yellow / red.
+The backend maintains mission state in memory. Restarting the server or calling `/api/reset` starts a fresh mission.
+
+## Demo Flow (2 Minutes)
+
+1. **Start:** Food lasts **24 days**, with resupply in **28 days** → food is the CRITICAL bottleneck.
+2. **Overheated food shipment:** Quarantined (42°C). Food stays at 24 days. The dashboard shows what survival would have been if the shipment had been accepted.
+3. **Normal food shipment:** Accepted. Food increases from **24 to 30 days**; the bottleneck status moves to WATCH.
+4. **Slightly warm food shipment:** Held for **Inspect**. Crew approves or rejects it from the dashboard.
+5. **Apply a recommendation:** For example, *Prioritize greenhouse*. Observe food consumption decrease while energy consumption increases.
+6. **Hardware demonstration:** Place a real package on the ESP32 station. The decision appears on the dashboard, and the station LED indicates green, yellow, or red.
+
+## Demo Scenarios
+
+HabitatGuard includes seven preset scenarios to demonstrate shipment screening:
+
+| Scenario | Expected Decision | Purpose |
+|---|---|---|
+| Normal food shipment | Accept | Demonstrates successful food intake |
+| Normal water shipment | Accept | Demonstrates successful water intake |
+| Slightly warm food shipment | Inspect | Demonstrates temperature-based inspection |
+| Overheated food shipment | Quarantine | Demonstrates temperature-based quarantine |
+| Underweight food shipment | Quarantine | Demonstrates weight-based quarantine |
+| Damaged air-filter kit | Quarantine | Demonstrates missing sensor data and insufficient weight |
+| Normal battery pack | Accept | Demonstrates successful energy shipment intake |
+
+The scenarios demonstrate how sensor readings affect shipment decisions and habitat inventory.
 
 ## Decision Rules
 
@@ -190,7 +214,7 @@ HabitatGuard evaluates each shipment using its shipment-specific sensor threshol
 
 - **Accept:** All applicable checks pass. The shipment is immediately added to inventory.
 - **Inspect:** One or more checks fall outside normal limits but remain within the inspection tolerance. The shipment is held for crew approval.
-- **Quarantine:** A check falls outside its safe tolerance, or a required sensor reading is missing. The shipment is not added to inventory.
+- **Quarantine:** A check falls outside its inspection tolerance, or a required sensor reading is missing. The shipment is not added to inventory.
 
 ### Weight Verification
 
@@ -213,16 +237,24 @@ Temperature and humidity limits vary by shipment type:
 | Battery | 10–30°C | 0–40°C | 0–60% | 0–80% |
 
 - Values inside the normal range are accepted.
-- Values outside the normal range but inside the inspection range require inspection.
+- Values outside the normal range but within the inspection range require inspection.
 - Values outside the inspection range are quarantined.
 - Missing required temperature, humidity, or weight readings result in quarantine.
-- The ultrasonic presence check is optional. If a reading is provided, a package must be within 15 cm of the station; otherwise, the scan is quarantined.
+- Sensor checks configured as `null` are skipped.
 
-Sensor checks marked `null` in the shipment configuration are skipped.
+### Package Presence
 
-The **worst** single check decides the shipment. Ranges per shipment type are in `habitatguard-main/data/shipment_types.json`.
+The ultrasonic sensor provides an optional presence check:
+
+- **15 cm or closer:** Accept presence check.
+- **Greater than 15 cm:** Quarantine the scan.
+- **Missing distance reading:** Skip the presence check.
+
+The **worst** single check determines the shipment decision. Ranges per shipment type are defined in `habitatguard-main/data/shipment_types.json`.
 
 ## Survival Model
+
+HabitatGuard estimates how long the crew can survive using current resource amounts and daily consumption.
 
 ```text
 daily_usage    = usage_per_crew_per_day × crew_size × usage_multiplier + usage_offset
@@ -231,9 +263,53 @@ bottleneck     = resource with the fewest days
 shortfall      = next_resupply_day − bottleneck_days
 ```
 
-An accepted shipment adds `payload_amount × min(weight / expected_weight, 1)`. Actions change `usage_multiplier`, `usage_offset`, or move a backup reserve into the main supply. Every recommendation is previewed on a copy of the habitat state so its effect in days is calculated, not guessed.
+For resources not calculated per crew, the system uses a fixed habitat-wide daily usage rate. Daily usage is never allowed to fall below 0.01 to prevent division by zero.
 
-## Tech stack
+### Starting Mission Conditions
+
+- **Mission:** Shackleton Outpost (simulated)
+- **Location:** Lunar south pole
+- **Crew:** 4
+- **Next resupply:** 28 days
+
+| Resource | Starting Amount | Daily Usage | Backup Reserve | Initial Survival |
+|---|---:|---:|---:|---:|
+| Food | 172.8 kg | 7.2 kg/day | 21.6 kg | 24 days |
+| Water | 400 L | 10 L/day | 40 L | 40 days |
+| Oxygen | 100.8 kg | 3.36 kg/day | 10 kg | 30 days |
+| Energy | 700 kWh | 20 kWh/day | 60 kWh | 35 days |
+
+Food is initially the bottleneck, with 24 days of supply compared with 28 days until resupply.
+
+An accepted shipment adds:
+
+`payload_amount × min(weight / expected_weight, 1)`
+
+Actions modify daily usage, add a fixed usage offset, or move a backup reserve into the main supply.
+
+Every recommendation is previewed on a copy of the habitat state so its predicted effect is calculated without immediately changing the actual mission state.
+
+## Recovery Recommendations
+
+HabitatGuard provides nine predefined recovery actions across four resource categories.
+
+| Resource | Recommended Action | Effect |
+|---|---|---|
+| Food | Ration food | Reduces food consumption by 10% |
+| Food | Open backup food reserve | Adds 21.6 kg |
+| Food | Prioritize greenhouse | Saves 0.6 kg/day of food while consuming 4 kWh/day |
+| Water | Repair water recycler | Reduces water consumption by 20% |
+| Water | Open backup water reserve | Adds 40 L |
+| Oxygen | Repair air system | Reduces oxygen losses by 15% while consuming 2 kWh/day |
+| Oxygen | Open backup oxygen candles | Adds 10 kg |
+| Energy | Reduce energy use | Reduces consumption by 15% |
+| Energy | Switch to backup battery bank | Adds 60 kWh |
+
+Recommendations are ranked by their estimated benefit to the bottleneck resource. Non-emergency actions are prioritized over emergency backup reserves.
+
+The recovery planner estimates a combination of actions that can extend the bottleneck resource through the next resupply date, when possible. It also accounts for side effects on other resources.
+
+## Tech Stack
 
 | Part | Tech |
 |---|---|
@@ -242,7 +318,7 @@ An accepted shipment adds `payload_amount × min(weight / expected_weight, 1)`. 
 | Data | Local JSON files in `habitatguard-main/data/` |
 | Hardware | ESP32, DHT22, HX711 load cell, HC-SR04 ultrasonic, 3 LEDs |
 
-**External APIs used: 0.** (Google Fonts is loaded only as a stylesheet for typography.)
+**External APIs used: 0.** Google Fonts is loaded only as a stylesheet for typography.
 
 ## Project Structure
 
@@ -309,15 +385,19 @@ triple-c-project-GH2026/
 └── vscode_core_ver.cpp
 ```
 
-## Data & assumptions
+## Data & Assumptions
 
-- Per-crew usage (food ≈ 1.8 kg, drinking water ≈ 2.5 L, oxygen ≈ 0.84 kg per day) is rounded from NASA's *Life Support Baseline Values and Assumptions Document (BVAD)*.
-- Energy use (20 kWh/day) and action effects (greenhouse yield, repair savings) are prototype assumptions.
+- Per-crew usage for food (~1.8 kg), drinking water (~2.5 L), and oxygen (~0.84 kg per crew member per day) is rounded from NASA's *Life Support Baseline Values and Assumptions Document (BVAD)*. Verify against the current BVAD before quoting exact numbers.
+- Energy use (20 kWh/day for the whole habitat) and action effects (greenhouse yield, repair savings) are prototype assumptions.
+- Water is modeled as net consumption after recycling; the recycling loop itself is not simulated.
+- Starting amounts are configured so food is the initial bottleneck at 24 days versus a 28-day resupply window.
 - `expected_weight_g` is the weight of the physical demo prop; `payload_amount` is the real-scale cargo it represents.
 
-## AI usage disclosure
+## AI Usage Disclosure
 
-Per the hackathon AI policy: parts of this codebase were **generated with AI assistance (Claude, by Anthropic)** during the hackathon, including the initial version of the backend engine, FastAPI routes, React components, ESP32 sketch and this README. The team reviewed, tested and edited all code and can explain every file. No AI-generated images or video were used; the logo is a hand-written SVG and the starfield is pure CSS.
+Per the hackathon AI policy: parts of this codebase were **generated with AI assistance (Claude, by Anthropic)** during the hackathon, including the initial version of the backend engine, FastAPI routes, React components, ESP32 sketch, and this README. The team reviewed, tested, and edited all code and can explain every file.
+
+No AI-generated images or video were used; the logo is a hand-written SVG and the starfield is pure CSS.
 
 ## Image Credits
 
